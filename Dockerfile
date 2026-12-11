@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM golang:1.27@sha256:f20d83a83e18dbd2a4714b8ffd4b30b287b6243962dd75608e86abcc63ba4efc AS base
+FROM golang:1.27@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS base
 
 ARG BUILDPLATFORM
 ARG TARGETOS
