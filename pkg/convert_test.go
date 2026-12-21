@@ -4,7 +4,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	. "github.com/onsi/gomega/gstruct"
-	extensionv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	extensionv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 
 	pulumi2crd "github.com/unstoppablemango/pulumi2crd/pkg"
 )
