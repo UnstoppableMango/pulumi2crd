@@ -27,6 +27,18 @@ resources:
 		Expect(string(data)).To(ContainSubstring("kind: Cat"))
 	})
 
+	It("should reject a CRD name outside the output directory", func() {
+		dir := GinkgoT().TempDir()
+		schema := filepath.Join(dir, "schema.yaml")
+		Expect(os.WriteFile(schema, []byte(`name: simple
+resources:
+  simple:coreutils:../Cat:
+    type: object
+`), 0o644)).To(Succeed())
+
+		Expect(pulumi2crd.Generate(schema, dir)).To(MatchError(ContainSubstring("unsafe CRD name")))
+	})
+
 	It("should reject an unknown file type", func() {
 		Expect(pulumi2crd.Generate("schema.txt", ".")).To(MatchError("unsupported file type: schema.txt"))
 	})
