@@ -20,14 +20,24 @@ resources:
     type: object
 `), 0o644)).To(Succeed())
 
-		Expect(pulumi2crd.Generate(schema, dir)).To(Succeed())
+		Expect(conv.Generate(schema, dir)).To(Succeed())
 
-		data, err := os.ReadFile(filepath.Join(dir, "cats...yml"))
+		data, err := os.ReadFile(filepath.Join(dir, "cats.coreutils.example.com.yml"))
 		Expect(err).NotTo(HaveOccurred())
-		Expect(string(data)).To(ContainSubstring("kind: Cat"))
+		Expect(string(data)).To(ContainSubstring("kind: Cat\n"))
+		Expect(string(data)).To(ContainSubstring("apiVersion: apiextensions.k8s.io/v1"))
 	})
 
 	It("should reject an unknown file type", func() {
-		Expect(pulumi2crd.Generate("schema.txt", ".")).To(MatchError("unsupported file type: schema.txt"))
+		Expect(conv.Generate("schema.txt", ".")).To(MatchError("unsupported file type: schema.txt"))
 	})
+})
+
+var _ = It("should write nothing when the group is missing", func() {
+	dir := GinkgoT().TempDir()
+	schema := filepath.Join(dir, "schema.yaml")
+	Expect(os.WriteFile(schema, []byte("name: simple\nresources:\n  simple:coreutils:Cat:\n    type: object\n"), 0o644)).To(Succeed())
+
+	Expect(pulumi2crd.Converter{Domain: "example.com"}.Generate(schema, dir)).To(MatchError("group is required"))
+	Expect(os.ReadDir(dir)).To(HaveLen(1))
 })
