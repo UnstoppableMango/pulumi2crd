@@ -1,12 +1,16 @@
 package pulumi2crd_test
 
 import (
+	"context"
 	"testing"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
 	"gopkg.in/yaml.v3"
+	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
+	extensionv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/validation"
 )
 
 func TestPkg(t *testing.T) {
@@ -29,4 +33,17 @@ func parsePackageData(data []byte) *schema.Package {
 	Expect(err).NotTo(HaveOccurred())
 
 	return pkg
+}
+
+// validate runs the API server's CRD validation, including the
+// structural-schema checks, against crd.
+func validate(crd *extensionv1.CustomResourceDefinition) error {
+	GinkgoHelper()
+
+	crd = crd.DeepCopy()
+	extensionv1.SetObjectDefaults_CustomResourceDefinition(crd)
+	internal := &apiextensions.CustomResourceDefinition{}
+	Expect(extensionv1.Convert_v1_CustomResourceDefinition_To_apiextensions_CustomResourceDefinition(crd, internal, nil)).To(Succeed())
+
+	return validation.ValidateCustomResourceDefinition(context.Background(), internal).ToAggregate()
 }
