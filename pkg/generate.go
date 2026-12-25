@@ -52,7 +52,12 @@ func (conv Converter) Generate(path, dir string) error {
 			return err
 		}
 
-		if err := os.WriteFile(filepath.Join(dir, crd.Name+".yml"), data, 0o644); err != nil {
+		name := crd.Name + ".yml"
+		if !filepath.IsLocal(name) {
+			return fmt.Errorf("unsafe CRD name: %s", crd.Name)
+		}
+
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			return err
 		}
 	}
