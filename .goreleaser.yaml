@@ -13,8 +13,6 @@ builds:
       - linux
       - windows
       - darwin
-    ldflags:
-      - -X github.com/unstoppablemango/ux/cmd.Version={{.Version}}
 
 archives:
   - formats: [tar.gz]
