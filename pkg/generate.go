@@ -7,11 +7,12 @@ import (
 
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
 	"github.com/unmango/go/codec"
+	"sigs.k8s.io/yaml"
 )
 
 // Generate writes a CRD for each resource in the Pulumi package schema at
 // path to dir, as <crd name>.yml.
-func Generate(path, dir string) error {
+func (conv Converter) Generate(path, dir string) error {
 	var c codec.Codec
 	switch filepath.Ext(path) {
 	case ".json":
@@ -40,13 +41,13 @@ func Generate(path, dir string) error {
 		return err
 	}
 
-	crds, err := ConvertResources(pkg)
+	crds, err := conv.ConvertResources(pkg)
 	if err != nil {
 		return err
 	}
 
 	for _, crd := range crds {
-		yaml, err := codec.GoYaml.Marshal(crd)
+		data, err := yaml.Marshal(crd)
 		if err != nil {
 			return err
 		}
@@ -56,7 +57,7 @@ func Generate(path, dir string) error {
 			return fmt.Errorf("unsafe CRD name: %s", crd.Name)
 		}
 
-		if err := os.WriteFile(filepath.Join(dir, name), yaml, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			return err
 		}
 	}

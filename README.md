@@ -7,10 +7,15 @@ Similar to [crd2pulumi](https://github.com/pulumi/crd2pulumi) but backwards.
 ## Usage
 
 ```shell
-pulumi2crd -o crds schema.json
+pulumi2crd -group git -domain example.com -o crds schema.json
 ```
 
-Writes one `<name>.yml` per resource in each Pulumi package schema (JSON or YAML) to the `-o` directory, which must exist and defaults to the current directory.
+Writes one `<plural>.<group>.<domain>.yml` per resource in each Pulumi package schema (JSON or YAML) to the `-o` directory, which must exist and defaults to the current directory.
+`-group` and `-domain` are required DNS subdomains; the CRDs' API group is `<group>.<domain>`.
+
+Object types are expanded inline, since CRD schemas can't use `$ref`, and a type that contains itself is an error.
+Unions of an integer and a string become `x-kubernetes-int-or-string`; other unions, and `any`, `json`, assets and archives, become `x-kubernetes-preserve-unknown-fields`.
+A reference to another resource is a string, its ID.
 
 ## Development
 
