@@ -3,7 +3,7 @@ package pulumi2crd
 import (
 	"fmt"
 
-	extensionv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	extensionv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 )
 
 var apiVersionProp = extensionv1.JSONSchemaProps{

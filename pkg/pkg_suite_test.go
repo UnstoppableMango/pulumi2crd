@@ -8,8 +8,9 @@ import (
 	. "github.com/onsi/gomega"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
 	"gopkg.in/yaml.v3"
+	extensionv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
-	extensionv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	internalv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/validation"
 )
 
@@ -43,7 +44,7 @@ func validate(crd *extensionv1.CustomResourceDefinition) error {
 	crd = crd.DeepCopy()
 	extensionv1.SetObjectDefaults_CustomResourceDefinition(crd)
 	internal := &apiextensions.CustomResourceDefinition{}
-	Expect(extensionv1.Convert_v1_CustomResourceDefinition_To_apiextensions_CustomResourceDefinition(crd, internal, nil)).To(Succeed())
+	Expect(internalv1.Convert_v1_CustomResourceDefinition_To_apiextensions_CustomResourceDefinition(crd, internal, nil)).To(Succeed())
 
 	return validation.ValidateCustomResourceDefinition(context.Background(), internal).ToAggregate()
 }
