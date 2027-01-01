@@ -12,7 +12,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.32.2
 	github.com/onsi/gomega v1.47.7
 	github.com/pulumi/pulumi/pkg/v3 v3.177.0
-	github.com/unmango/go v0.5.0
+	github.com/unmango/go v0.16.6
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/apiextensions-api v0.38.0
 	k8s.io/apiextensions-apiserver v0.38.0
