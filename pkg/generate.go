@@ -1,24 +1,25 @@
 package pulumi2crd
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
-	"github.com/unmango/go/codec"
+	goyaml "gopkg.in/yaml.v3"
 	"sigs.k8s.io/yaml"
 )
 
 // Generate writes a CRD for each resource in the Pulumi package schema at
 // path to dir, as <crd name>.yml.
 func (conv Converter) Generate(path, dir string) error {
-	var c codec.Codec
+	var unmarshal func([]byte, any) error
 	switch filepath.Ext(path) {
 	case ".json":
-		c = codec.Json
+		unmarshal = json.Unmarshal
 	case ".yaml", ".yml":
-		c = codec.GoYaml
+		unmarshal = goyaml.Unmarshal
 	default:
 		return fmt.Errorf("unsupported file type: %s", path)
 	}
@@ -29,14 +30,11 @@ func (conv Converter) Generate(path, dir string) error {
 	}
 
 	var spec schema.PackageSpec
-	if err := c.Unmarshal(data, &spec); err != nil {
+	if err := unmarshal(data, &spec); err != nil {
 		return err
 	}
 
-	pkg, err := schema.ImportSpec(spec,
-		map[string]schema.Language{},
-		schema.ValidationOptions{},
-	)
+	pkg, err := Import(spec)
 	if err != nil {
 		return err
 	}
