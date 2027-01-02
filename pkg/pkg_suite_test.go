@@ -7,6 +7,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
+	pulumi2crd "github.com/unstoppablemango/pulumi2crd/pkg"
 	"gopkg.in/yaml.v3"
 	extensionv1 "k8s.io/apiextensions-api/pkg/apis/apiextensions/v1"
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
@@ -30,7 +31,7 @@ func parsePackageData(data []byte) *schema.Package {
 
 	var spec schema.PackageSpec
 	Expect(yaml.Unmarshal(data, &spec)).To(Succeed())
-	pkg, err := schema.ImportSpec(spec, map[string]schema.Language{}, schema.ValidationOptions{})
+	pkg, err := pulumi2crd.Import(spec)
 	Expect(err).NotTo(HaveOccurred())
 
 	return pkg
