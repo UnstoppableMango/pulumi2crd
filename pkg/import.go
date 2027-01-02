@@ -2,28 +2,38 @@ package pulumi2crd
 
 import (
 	"context"
-	"fmt"
+	"errors"
+	"os"
 
-	"github.com/blang/semver"
 	"github.com/pulumi/pulumi/pkg/v3/codegen/schema"
+	pkghost "github.com/pulumi/pulumi/pkg/v3/host"
+	"github.com/pulumi/pulumi/pkg/v3/resource/plugin"
 )
 
-// Import binds spec without resolving references to other packages, so a
-// spec that references one fails to import.
-func Import(spec schema.PackageSpec) (*schema.Package, error) {
+// Import binds spec, resolving references to other packages through
+// installed plugins as ImportSpec did before it required a loader.
+func Import(spec schema.PackageSpec) (_ *schema.Package, err error) {
+	cwd, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+
+	ctx := context.Background()
+	host, err := pkghost.New(ctx, nil, nil, nil, nil, schema.NewLoaderServerFromContext, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, host.Close()) }()
+
+	pctx, err := plugin.NewContext(ctx, nil, nil, host, nil, cwd, nil, false, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, pctx.Close()) }()
+
 	return schema.ImportSpec(spec,
 		map[string]schema.Language{},
-		noLoader{},
+		schema.NewPluginLoader(pctx),
 		schema.ValidationOptions{},
 	)
-}
-
-type noLoader struct{}
-
-func (noLoader) LoadPackage(pkg string, _ *semver.Version) (*schema.Package, error) {
-	return nil, fmt.Errorf("external package references are not supported: %s", pkg)
-}
-
-func (l noLoader) LoadPackageV2(_ context.Context, d *schema.PackageDescriptor) (*schema.Package, error) {
-	return l.LoadPackage(d.PackageName(), nil)
 }
